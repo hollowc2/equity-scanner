@@ -44,14 +44,18 @@ def _read_settings(path: Path, names: dict[str, str]) -> dict[str, str]:
     return result
 
 
-def notification_environment(path: Path) -> dict[str, str]:
+def notification_environment(path: Path, *, spx_snapshot: bool = False) -> dict[str, str]:
+    """The SPX snapshot posts to the ButterflyGuy trades channel (its general webhook,
+    where the SPX EOD charts go); the morning scan posts to the equity channel."""
+    webhook = "DISCORD_WEBHOOK_URL" if spx_snapshot else "EQUITY_DISCORD_WEBHOOK_URL"
     result = _read_settings(path, {
-        "EQUITY_DISCORD_WEBHOOK_URL": "EQUITY_SCANNER_DISCORD_WEBHOOK_URL",
+        webhook: "EQUITY_SCANNER_DISCORD_WEBHOOK_URL",
         "SEC_USER_AGENT": "SEC_USER_AGENT",
         "ALPHA_VANTAGE_API_KEY": "ALPHA_VANTAGE_API_KEY",
     })
     if not result.get("EQUITY_SCANNER_DISCORD_WEBHOOK_URL"):
-        raise ValueError("External equity Discord destination is missing")
+        label = "SPX snapshot" if spx_snapshot else "External equity"
+        raise ValueError(f"{label} Discord destination is missing")
     return result
 
 
@@ -115,8 +119,9 @@ def main() -> None:
     notification_path = Path(env.get(
         "EQUITY_SCANNER_NOTIFICATION_ENV", "/opt/butterflyguy/.env"
     ))
+    spx_snapshot = service == "scan" and "--spx-snapshot" in sys.argv[1:]
     try:
-        notifications = notification_environment(notification_path)
+        notifications = notification_environment(notification_path, spx_snapshot=spx_snapshot)
     except (OSError, ValueError) as exc:
         fallback = fallback_alert_webhook(notification_path)
         if fallback:
@@ -142,9 +147,7 @@ def main() -> None:
     returncode, last_line = _run_streaming(command, cwd=root, env=env)
     if returncode != 0:
         log_path = (
-            "reports/production-spx-snapshot.log"
-            if service == "scan" and "--spx-snapshot" in sys.argv[1:]
-            else SERVICE_LOGS[service]
+            "reports/production-spx-snapshot.log" if spx_snapshot else SERVICE_LOGS[service]
         )
         detail = f"\n`{last_line[:300]}`" if last_line else ""
         post_failure_alert(
