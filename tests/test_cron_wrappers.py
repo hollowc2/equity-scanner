@@ -39,7 +39,10 @@ def _run_wrapper(
         (REPO / "src/equity_scanner/production_job.py").read_text()
     )
     notification_file = tmp_path / "notifications.env"
-    notification_file.write_text("EQUITY_DISCORD_WEBHOOK_URL=https://example.invalid/test\n")
+    notification_file.write_text(
+        "EQUITY_DISCORD_WEBHOOK_URL=https://example.invalid/test\n"
+        "DISCORD_WEBHOOK_URL=https://example.invalid/trades\n"
+    )
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     log_path = tmp_path / "docker.log"

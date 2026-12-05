@@ -92,7 +92,9 @@ also shows prior-session VIX1D/VIX and VIX/VIX3M. When VIX1D daily history
 is empty, it labels the gateway prior close or prior-session closing print
 used instead. Missing inputs are shown as unavailable.
 
-The production schedule adds a report at 10:00 a.m. ET on trading days.
+The production schedule adds a report at 10:00 a.m. ET on trading days,
+posted to the ButterflyGuy trades channel (`DISCORD_WEBHOOK_URL`) rather than
+the equity channel.
 The CLI archives timestamped reports under `spx_snapshots/` in the
 configured report directory.
 
