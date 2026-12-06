@@ -36,7 +36,6 @@ from equity_scanner.scanner import (
     parse_market_context,
     rank_scan_results,
 )
-from equity_scanner.spx_snapshot import run_spx_snapshot
 from equity_scanner.time_utils import is_premarket_window, is_trading_day, now_eastern
 from equity_scanner.trade_setups import scan_trade_setups
 from equity_scanner.universes import (
@@ -502,11 +501,6 @@ def main() -> None:
         action="store_true",
         help="Add SPX and volatility context, daily dips, and regular-session 2-minute flushes",
     )
-    modes.add_argument(
-        "--spx-snapshot",
-        action="store_true",
-        help="Run the standalone SPX butterfly market-data snapshot",
-    )
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args()
 
@@ -516,12 +510,6 @@ def main() -> None:
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
-
-    if args.spx_snapshot:
-        if args.trade_setups:
-            parser.error("--spx-snapshot is a standalone scan")
-        asyncio.run(run_spx_snapshot(args.scan_config, dry_run=args.dry_run))
-        return
 
     asyncio.run(
         run_scan(

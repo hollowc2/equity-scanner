@@ -189,9 +189,7 @@ Verified baseline:
 - Existing scanner secret file provides gateway settings only. The production host
   launcher reads only `EQUITY_DISCORD_WEBHOOK_URL`, `SEC_USER_AGENT`, and
   `ALPHA_VANTAGE_API_KEY` from `/opt/butterflyguy/.env`, mapping the equity webhook
-  to the scanner environment name in memory. The `--spx-snapshot` job reads
-  `DISCORD_WEBHOOK_URL` (the ButterflyGuy trades channel, where the SPX EOD charts
-  post) in place of the equity webhook, and its failure alerts go there too. No credential file is changed or
+  to the scanner environment name in memory. No credential file is changed or
   duplicated, and unrelated settings are not passed to the container. Override
   `EQUITY_SCANNER_NOTIFICATION_ENV` to select another external file with these names.
   This is an external configuration dependency; no ButterflyGuy runtime is used.
