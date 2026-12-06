@@ -8,7 +8,6 @@ gateway_url=${EQUITY_SCANNER_GATEWAY_URL:-http://127.0.0.1:8011}
 
 case "${1:-}" in
   "") scan_time=06:00 ;;
-  --spx-snapshot) scan_time=07:00 ;;
   *) exit 2 ;;
 esac
 

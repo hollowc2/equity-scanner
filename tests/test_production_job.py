@@ -20,19 +20,6 @@ def test_external_notifications_select_only_needed_settings(tmp_path):
     }
 
 
-def test_spx_snapshot_posts_to_the_butterflyguy_trades_webhook(tmp_path):
-    source = tmp_path / 'external.env'
-    source.write_text(
-        'DISCORD_WEBHOOK_URL=https://example.invalid/trades\n'
-        'EQUITY_DISCORD_WEBHOOK_URL=https://example.invalid/daily\n'
-        'SEC_USER_AGENT=Scanner ops@example.invalid\n'
-    )
-    assert notification_environment(source, spx_snapshot=True) == {
-        'EQUITY_SCANNER_DISCORD_WEBHOOK_URL': 'https://example.invalid/trades',
-        'SEC_USER_AGENT': 'Scanner ops@example.invalid',
-    }
-
-
 class _FakeProcess:
     def __init__(self, returncode: int, output: str) -> None:
         self.returncode = returncode
@@ -60,7 +47,6 @@ def _run_main(
     output: str = "",
     external_env: str = _EXTERNAL_ENV,
     expected_exit: type[BaseException] = SystemExit,
-    args: tuple[str, ...] = (),
 ):
     source = tmp_path / "external.env"
     source.write_text(external_env)
@@ -75,7 +61,7 @@ def _run_main(
     monkeypatch.setattr(
         production_job, "post_failure_alert", lambda url, content: alerts.append((url, content))
     )
-    monkeypatch.setattr(production_job.sys, "argv", ["production_job.py", *args])
+    monkeypatch.setattr(production_job.sys, "argv", ["production_job.py"])
     monkeypatch.setenv("EQUITY_SCANNER_ROOT", str(tmp_path))
     monkeypatch.setenv("EQUITY_SCANNER_NOTIFICATION_ENV", str(source))
     monkeypatch.setenv("EQUITY_SCANNER_SERVICE", service)
@@ -103,38 +89,6 @@ def test_failed_scan_posts_alert_with_last_output_line(monkeypatch, tmp_path):
     assert "exit 1" in content
     assert "No such image: sha256:abc" in content
     assert "production-scan.log" in content
-
-
-def test_failed_spx_snapshot_alerts_in_the_trades_channel(monkeypatch, tmp_path):
-    exit_info, commands, alerts = _run_main(
-        monkeypatch,
-        tmp_path,
-        service="scan",
-        returncode=1,
-        external_env=_EXTERNAL_ENV + "DISCORD_WEBHOOK_URL=https://example.invalid/trades\n",
-        args=("--spx-snapshot",),
-    )
-
-    assert exit_info.code == 1
-    assert commands[0][-2:] == ["scan", "--spx-snapshot"]
-    [(url, content)] = alerts
-    assert url == "https://example.invalid/trades"
-    assert "production-spx-snapshot.log" in content
-
-
-def test_spx_snapshot_without_trades_webhook_does_not_run(monkeypatch, tmp_path):
-    exit_info, commands, alerts = _run_main(
-        monkeypatch,
-        tmp_path,
-        service="scan",
-        returncode=0,
-        expected_exit=ValueError,
-        args=("--spx-snapshot",),
-    )
-
-    assert "SPX snapshot Discord destination is missing" in str(exit_info)
-    assert commands == []
-    assert alerts == []
 
 
 def test_successful_job_does_not_alert(monkeypatch, tmp_path):

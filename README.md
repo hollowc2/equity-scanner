@@ -73,30 +73,7 @@ history is shown in coverage. Adjust the history and display limits with
 `trade_setups.daily_candidates`, `trade_setups.intraday_candidates`, and
 `trade_setups.report_limit` in the scan YAML.
 
-### SPX butterfly snapshot
-
-```bash
-uv run equity-scanner-run --spx-snapshot --dry-run
-```
-
-The standalone snapshot reads SPX and VIX data through SchwabGateway during
-the cash session. It reports the 9:30 ET SPX gap against the prior official
-close, whether SPX has filled it, and the gap-rule direction. The configured
-VIX buckets mirror ButterflyGuy's checked-in SPX profile and show the
-daily VIX-based move estimate, active wing widths, and target centers.
-
-Same-day SPXW quotes show the nearest ATM straddle and a quoted example
-near each target center, with leg-derived midpoint, ask, and ask premium.
-The examples use fresh quotes and represent pricing context. The snapshot
-also shows prior-session VIX1D/VIX and VIX/VIX3M. When VIX1D daily history
-is empty, it labels the gateway prior close or prior-session closing print
-used instead. Missing inputs are shown as unavailable.
-
-The production schedule adds a report at 10:00 a.m. ET on trading days,
-posted to the ButterflyGuy trades channel (`DISCORD_WEBHOOK_URL`) rather than
-the equity channel.
-The CLI archives timestamped reports under `spx_snapshots/` in the
-configured report directory.
+The SPX butterfly snapshot moved to ButterflyGuy (`tools/send_spx_snapshot.py`).
 
 ## Development
 
